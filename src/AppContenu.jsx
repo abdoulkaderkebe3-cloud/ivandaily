@@ -23,11 +23,11 @@ const AppContenu = () => {
   };
 
   const gererInscriptionInitiate = async ({ pseudo, identite, motDePasse }) => {
-    await inscriptionInitiate({ pseudo, identite, motDePasse });
+    return await inscriptionInitiate({ pseudo, identite, motDePasse });
   };
 
-  const gererInscriptionVerify = async ({ email, code }) => {
-    const data = await inscriptionVerify({ email, code });
+  const gererInscriptionVerify = async ({ sessionId, code }) => {
+    const data = await inscriptionVerify({ sessionId, code });
     const utilisateur = data.user;
     localStorage.setItem("utilisateur", JSON.stringify(utilisateur));
     setAfficherBienvenue(true);
@@ -36,12 +36,12 @@ const AppContenu = () => {
     }, 2700);
   };
 
-  const gererMotDePasseOublieInitiate = async (email) => {
-    await motDePasseOublieInitiate(email);
+  const gererMotDePasseOublieInitiate = async (emailOrUsername) => {
+    return await motDePasseOublieInitiate(emailOrUsername);
   };
 
-  const gererMotDePasseOublieVerify = async ({ email, code, newPassword }) => {
-    await motDePasseOublieVerify({ email, code, newPassword });
+  const gererMotDePasseOublieVerify = async ({ sessionId, code, newPassword }) => {
+    await motDePasseOublieVerify({ sessionId, code, newPassword });
   };
 
   const gererDeconnexion = async () => {

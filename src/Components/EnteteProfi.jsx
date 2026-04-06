@@ -39,25 +39,27 @@ const EnteteProfi = ({ modeEdition, setModeEdition }) => {
     formData.append("file", fichier);
 
     try {
+      const id = donneesUtilisateur._id || donneesUtilisateur.id;
       const { data } = await api.patch(
-        `/users/${donneesUtilisateur.id}/photo-profil`,
+        `/users/${id}/photo-profil`,
         formData,
         { headers: { "Content-Type": "multipart/form-data" } }
       );
 
-      const utilisateurMisAJour = { ...donneesUtilisateur, photoProfil: data.user.photoProfil };
+      const updatedUser = data.user || data;
+      const utilisateurMisAJour = { ...donneesUtilisateur, ...updatedUser };
       localStorage.setItem("utilisateur", JSON.stringify(utilisateurMisAJour));
       setDonneesUtilisateur(utilisateurMisAJour);
       afficherNotification("Photo mise à jour !", "succes");
-    } catch {
+    } catch (err) {
       afficherNotification("Erreur lors de l'upload", "erreur");
     }
   };
 
   const gererSupprimerPhoto = async () => {
-    if (!window.confirm("Supprimer votre photo de profil ?")) return;
+    const id = donneesUtilisateur._id || donneesUtilisateur.id;
     try {
-      await api.delete(`/users/${donneesUtilisateur.id}/photo-profil`);
+      await api.delete(`/users/${id}/photo-profil`);
       const utilisateurMisAJour = { ...donneesUtilisateur, photoProfil: null };
       localStorage.setItem("utilisateur", JSON.stringify(utilisateurMisAJour));
       setDonneesUtilisateur(utilisateurMisAJour);
@@ -73,39 +75,34 @@ const EnteteProfi = ({ modeEdition, setModeEdition }) => {
       return;
     }
 
+    const id = donneesUtilisateur._id || donneesUtilisateur.id;
+
     try {
-      const data = await mettreAJourUtilisateur(donneesUtilisateur.id, { username: nouveauPseudo });
-      const utilisateurMisAJour = { ...donneesUtilisateur, username: data.username || nouveauPseudo };
+      const data = await mettreAJourUtilisateur(id, { username: nouveauPseudo });
+      const updatedUser = data.user || data;
+      const utilisateurMisAJour = { ...donneesUtilisateur, ...updatedUser };
+      
       localStorage.setItem("utilisateur", JSON.stringify(utilisateurMisAJour));
       setDonneesUtilisateur(utilisateurMisAJour);
       setEnTrainDeModifierPseudo(false);
       afficherNotification("Pseudo mis à jour !", "succes");
-    } catch {
-      afficherNotification("Erreur lors de la mise à jour", "erreur");
+    } catch (err) {
+      const msgErreur = err.response?.data?.message || "Erreur lors de la mise à jour";
+      afficherNotification(msgErreur, "erreur");
     }
   };
 
   return (
     <div className="carte entete-profil">
       
-      {/* Icone Retour (Mode édition seulement) */}
-      {modeEdition && (
-        <button 
-          className="btn-retour-haut" 
-          onClick={() => setModeEdition(false)}
-          title="Retour"
-        >
-          <i className="ph ph-caret-left" />
-        </button>
-      )}
 
       {/* Icone mode édition générale / photo */}
       <button 
         className={`btn-edition-haut ${modeEdition ? 'actif' : ''}`} 
         onClick={() => setModeEdition(!modeEdition)}
-        title={modeEdition ? "Valider les modifications" : "Modifier le profil"}
+        title={modeEdition ? "Retour" : "Paramètres"}
       >
-        <i className={`ph ${modeEdition ? 'ph-check' : 'ph-pencil-simple'}`} />
+        <i className={`ph ${modeEdition ? 'ph-arrow-left' : 'ph-sliders-horizontal'}`} />
       </button>
 
       {/* Avatar avec icone appareil photo */}

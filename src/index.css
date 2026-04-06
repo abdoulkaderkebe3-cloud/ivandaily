@@ -21,6 +21,9 @@
   --rayon:          16px;
   --rayon-sm:       12px;
   --rayon-rond:     99px;
+  --input-bg:       #ffffff;
+  --input-border:   #e2e2e5;
+  --logo-ombrage:   0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 
@@ -34,6 +37,9 @@ body[data-theme="dark"] {
   --subtil:       #27272a;
   --ombre-sm:     0 2px 8px rgba(0, 0, 0, 0.2);
   --ombre-md:     0 12px 24px -6px rgba(0, 0, 0, 0.4);
+  --input-bg:     #0c0c0e;
+  --input-border: #1c1c1e;
+  --logo-ombrage: none;
 }
 
 /*RESET & BASE*/
@@ -162,8 +168,8 @@ input[type="email"] {
   width: 100%;
   padding: 16px;
   margin-bottom: 15px;
-  background: var(--bg);
-  border: 1px solid var(--bordure);
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
   color: var(--texte);
   font-family: var(--police-ui);
   font-size: 16px;
@@ -388,23 +394,24 @@ button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
   text-align: center;
   animation: fadeUp 0.6s ease;
   padding: 30px;
-  border-radius: 24px;
-  background: var(--panneau);
-  box-shadow: var(--ombre-md);
-  border: 1px solid var(--bordure);
+  background: transparent;
+  box-shadow: none;
+  border: none;
 }
 
 .logo-connexion {
   width: 60px;
   height: 60px;
-  background: var(--texte);
-  color: var(--bg);
-  border-radius: 50%;
+  background: #ffffff;
+  color: #000000;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 20px;
   font-size: 28px;
+  box-shadow: var(--logo-ombrage);
+  border: 1px solid var(--bordure);
 }
 
 .titre-formulaire {
@@ -1074,14 +1081,21 @@ body[data-theme="dark"] .stats-profil-container {
   margin-top: 20px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   align-items: center;
-  padding-bottom: 40px;
+  /* Retiré padding-bottom pour utiliser le padding de la carte */
+}
+
+.separateur-community {
+  width: 80%;
+  height: 1px;
+  background: var(--bordure);
+  opacity: 0.5;
 }
 
 .btn-communaute {
-  background: #ffffff;
-  color: #000000;
+  background: var(--accent);
+  color: var(--accent-texte);
   border: none;
   font-weight: 700;
   padding: 12px 24px;
@@ -1090,6 +1104,15 @@ body[data-theme="dark"] .stats-profil-container {
   box-shadow: var(--ombre-sm);
   cursor: pointer;
   transition: transform 0.1s;
+  width: auto;
+  white-space: nowrap; /* Force une seule ligne */
+}
+
+@media (max-width: 480px) {
+  .btn-communaute {
+    font-size: 0.85rem; /* Réduction légère pour tenir sur mobile */
+    padding: 10px 20px;
+  }
 }
 
 .btn-communaute:active { transform: scale(0.96); }

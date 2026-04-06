@@ -29,24 +29,24 @@ export const inscriptionInitiate = async ({ pseudo, identite, motDePasse }) => {
   return data;
 };
 
-export const inscriptionVerify = async ({ email, code }) => {
+export const inscriptionVerify = async ({ sessionId, code }) => {
   const { data } = await api.post("/auth/register/verify", {
-    email,
+    sessionId,
     code,
   });
   return data;
 };
 
-export const motDePasseOublieInitiate = async (email) => {
+export const motDePasseOublieInitiate = async (emailOrUsername) => {
   const { data } = await api.post("/auth/password/forgot", {
-    email,
+    emailOrUsername,
   });
   return data;
 };
 
-export const motDePasseOublieVerify = async ({ email, code, newPassword }) => {
+export const motDePasseOublieVerify = async ({ sessionId, code, newPassword }) => {
   const { data } = await api.post("/auth/password/reset", {
-    email,
+    sessionId,
     code,
     newPassword,
   });

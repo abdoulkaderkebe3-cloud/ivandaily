@@ -56,22 +56,15 @@ const VueProfil = ({ onDeconnexion }) => {
       />
       
       {!modeEdition ? (
+        <ZoneCadeaux onUtiliserCode={gererUtiliserCode} />
+      ) : (
         <>
-          <ZoneCadeaux onUtiliserCode={gererUtiliserCode} />
           <Parametres onDeconnexion={onDeconnexion} />
+          
+
+
           <CommunityFooter />
         </>
-      ) : (
-        /* Bouton déconnexion proéminent en mode édition (Image 3) */
-        <div className="carte bento-logout">
-          <button 
-            className="btn-rouge-large" 
-            onClick={gererDeconnexion} 
-            type="button"
-          >
-            {t("btn_deconnexion")?.toUpperCase() || "SE DÉCONNECTER"}
-          </button>
-        </div>
       )}
     </section>
   );

@@ -1,14 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useAppContexte } from "../Contexte/AppContexte";
 
-const LogoGoogle = () => (
-  <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
-    <path d="M17.64 9.20455C17.64 8.56636 17.5827 7.95273 17.4764 7.36364H9V10.845H13.8436C13.635 11.97 13.0009 12.9232 12.0477 13.5614V15.8195H14.9564C16.6582 14.2527 17.64 11.9455 17.64 9.20455Z" fill="#4285F4"/>
-    <path d="M9 18C11.43 18 13.4673 17.1941 14.9564 15.8195L12.0477 13.5614C11.2418 14.1014 10.2109 14.4205 9 14.4205C6.65591 14.4205 4.67182 12.8373 3.96409 10.71H0.957275V13.0418C2.43818 15.9832 5.48182 18 9 18Z" fill="#34A853"/>
-    <path d="M3.96409 10.71C3.78409 10.17 3.68182 9.59318 3.68182 9C3.68182 8.40682 3.78409 7.83 3.96409 7.29V4.95818H0.957275C0.347727 6.17318 0 7.54773 0 9C0 10.4523 0.347727 11.8268 0.957275 13.0418L3.96409 10.71Z" fill="#FBBC05"/>
-    <path d="M9 3.57955C10.3214 3.57955 11.5077 4.03364 12.4405 4.92545L15.0218 2.34409C13.4632 0.891818 11.4259 0 9 0C5.48182 0 2.43818 2.01682 0.957275 4.95818L3.96409 7.29C4.67182 5.16273 6.65591 3.57955 9 3.57955Z" fill="#EA4335"/>
-  </svg>
-);
 
 const MessageErreur = ({ message, succes }) => {
   if (!message) return null;
@@ -37,6 +29,7 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
   const [motDePasse, setMotDePasse]           = useState("");
   const [code, setCode]                       = useState("");
   const [voirMotDePasse, setVoirMotDePasse]   = useState(false);
+  const [sessionId, setSessionId]             = useState(null);
 
   // Auto-focus sur le champ code quand on change d'étape
   useEffect(() => {
@@ -92,6 +85,13 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
     }
     if (status === 409) return t("err_compte_existe") || "Ce compte existe déjà.";
     if (status === 404) return t("err_non_trouve") || "Compte non trouvé.";
+
+    // Fallback to server message if provided (ensure it's a string)
+    if (msg) {
+      if (Array.isArray(msg)) return msg.join(", ");
+      return String(msg);
+    }
+
     return t("err_generique") || "Une erreur est survenue.";
   };
 
@@ -112,22 +112,23 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
     setMessageSucces("");
     setChargement(true);
     
-    console.log("Tentative d'action :", mode, { pseudo, identite, code, motDePasse });
 
     try {
       if (mode === "register_init") {
-        await onInscriptionInitiate({ pseudo, identite, motDePasse });
+        const data = await onInscriptionInitiate({ pseudo, identite, motDePasse });
+        setSessionId(data.sessionId);
         setMessageSucces(t("msg_otp_envoye"));
         setMode("register_verify"); 
       } else if (mode === "register_verify") {
-        console.log("Vérification inscription pour :", identite, "avec code :", code);
-        await onInscriptionVerify({ email: identite, code });
+        await onInscriptionVerify({ sessionId, code });
       } else if (mode === "forgot_init") {
-        await onMotDePasseOublieInitiate(identite);
+        const identiteFormatee = identite.trim();
+        const data = await onMotDePasseOublieInitiate(identiteFormatee);
+        setSessionId(data.sessionId);
         setMessageSucces(t("msg_reset_envoye"));
         setMode("forgot_verify");
       } else if (mode === "forgot_verify") {
-        await onMotDePasseOublieVerify({ email: identite, code, newPassword: motDePasse });
+        await onMotDePasseOublieVerify({ sessionId, code, newPassword: motDePasse });
         setMessageSucces(t("msg_mdp_change"));
         reinitialiserChamps("login");
       } else {
@@ -159,10 +160,6 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
 
   const gererTouche = (e) => { if (e.key === "Enter") gererSoumission(); };
 
-  const redirigerVersGoogle = () => {
-    // Utilisation de l'URL absolue du backend Render pour éviter les problèmes de proxy en production
-    window.location.href = "https://daily-muse-letb.onrender.com/auth/google";
-  };
 
   let titre = t("titre_connexion");
   let btnTexte = t("btn_connexion");
@@ -210,8 +207,8 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
           {/* Email / Username */}
           {(mode === "login" || mode === "register_init" || mode === "forgot_init" || mode === "register_verify" || mode === "forgot_verify") && (
             <input
-              type={mode === "login" ? "text" : "email"}
-              placeholder={mode === "login" ? t("ph_identite") : "Email"}
+              type={(mode === "login" || mode === "forgot_init") ? "text" : "email"}
+              placeholder={(mode === "login" || mode === "forgot_init") ? t("ph_identite") : "Email"}
               value={identite}
               readOnly={mode === "register_verify" || mode === "forgot_verify"}
               onChange={(e) => {
@@ -289,20 +286,6 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
           
           {mode === "login" && (
             <>
-              <div className="separate-divider">
-                <span>OU</span>
-              </div>
-              
-              <button
-                type="button"
-                className="btn-google"
-                onClick={redirigerVersGoogle}
-                title={t("btn_google")}
-              >
-                <div className="google-icon-wrapper">
-                  <LogoGoogle />
-                </div>
-              </button>
               
               <div style={{ textAlign: "center", width: "100%", marginTop: "15px" }}>
                 <span className="lien-bascule" onClick={() => reinitialiserChamps("forgot_init")} style={{ display: "inline-block", textDecoration: "none" }}>

@@ -24,7 +24,7 @@ const CommunityFooter = () => {
   };
 
   return (
-    <div className="footer-profil">
+    <div className="carte footer-profil">
       <button 
         className="btn-communaute" 
         onClick={gererRejoindreCommunaute}
@@ -32,6 +32,8 @@ const CommunityFooter = () => {
       >
         Rejoindre la communauté
       </button>
+
+      <div className="separateur-community" />
 
       <button 
         className="btn-parrainer" 
