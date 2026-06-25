@@ -193,6 +193,43 @@ input::placeholder {
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.1) !important;
 }
 
+/* Checkbox custom (accent-color natif peu fiable sur mobile) */
+.checkbox-conditions {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 2px solid var(--bordure);
+  border-radius: 4px;
+  background: var(--input-bg);
+  display: inline-grid;
+  place-content: center;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.checkbox-conditions::after {
+  content: "";
+  width: 9px;
+  height: 6px;
+  margin-top: -1px;
+  border-left: 2px solid var(--accent-texte);
+  border-bottom: 2px solid var(--accent-texte);
+  transform: rotate(-45deg) scale(0);
+  transition: transform 0.12s ease-in-out;
+}
+
+.checkbox-conditions:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.checkbox-conditions:checked::after {
+  transform: rotate(-45deg) scale(1);
+}
+
 /*BOUTONS */
 button {
   width: 100%;
@@ -686,8 +723,18 @@ body[data-theme="dark"] .barre-nav {
 /* États résultat */
 .etat-resultat {
   text-align: center;
-  padding: 50px 20px;
+  padding: 30px 20px;
   animation: pop 0.4s ease;
+}
+
+.etat-intro { padding: 50px 20px; }
+
+.btn-decouvrir {
+  background: var(--accent);
+  color: var(--accent-texte);
+  padding: 18px 30px;
+  font-size: 1rem;
+  box-shadow: 0 10px 20px -5px rgba(0,0,0,0.1);
 }
 
 .icone-resultat {
@@ -733,6 +780,27 @@ body[data-theme="dark"] .barre-nav {
   font-style: italic;
   color: var(--accent);
   margin-bottom: 8px;
+}
+
+.lien-ressource {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--texte);
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 500;
+  transition: opacity 0.2s, transform 0.2s;
+  cursor: pointer;
+}
+
+.lien-ressource:hover {
+  opacity: 0.8;
+  text-decoration: underline;
+}
+
+.lien-ressource i {
+  font-size: 1.1rem;
 }
 
 /*VUE CLASSEMENT*/

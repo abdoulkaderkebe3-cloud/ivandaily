@@ -108,8 +108,14 @@ const EnteteProfi = ({ modeEdition, setModeEdition }) => {
       {/* Avatar avec icone appareil photo */}
       <div
         className="avatar-container"
-        onClick={() => modeEdition ? inputFichier.current?.click() : setImageZoomee(avatarSrc)}
-        style={{ cursor: "pointer" }}
+        onClick={() => {
+          if (modeEdition) {
+            inputFichier.current?.click();
+          } else if (avatar) {
+            setImageZoomee(avatarSrc);
+          }
+        }}
+        style={{ cursor: (modeEdition || avatar) ? "pointer" : "default" }}
       >
         <img
           src={avatarSrc}

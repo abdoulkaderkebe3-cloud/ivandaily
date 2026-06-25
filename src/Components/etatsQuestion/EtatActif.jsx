@@ -44,14 +44,10 @@ const EtatActif = ({ question, categorie, onSoumettre }) => {
   };
 
   return (
-    <div className="etat-actif">
-      {categorie && (
-        <div style={{ textAlign: "center", marginBottom: "10px" }}>
-          <span className="tag-categorie" style={{ marginBottom: 0 }}>{categorie}</span>
-        </div>
-      )}
+    <div className="etat-actif" style={{ textAlign: "center" }}>
+      {categorie && <div className="tag-categorie">{categorie}</div>}
 
-      <div style={{ textAlign: "center", marginBottom: "15px" }}>
+      <div style={{ marginBottom: "25px" }}>
         <span style={{ 
           fontWeight: "bold", 
           fontSize: "1.2rem",
@@ -66,7 +62,7 @@ const EtatActif = ({ question, categorie, onSoumettre }) => {
       </div>
 
       <p className="texte-question">
-        {question || "Chargement..."}
+        « {question} »
       </p>
 
       <div className="zone-reponse">

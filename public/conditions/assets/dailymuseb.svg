@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="100%" height="100%" viewBox="0 0 512 512" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:1.5;">
+    <rect id="Plan-de-travail1" serif:id="Plan de travail1" x="0" y="0" width="512" height="512" style="fill:none;"/>
+    <clipPath id="_clip1">
+        <rect id="Plan-de-travail11" serif:id="Plan de travail1" x="0" y="0" width="512" height="512"/>
+    </clipPath>
+    <g clip-path="url(#_clip1)">
+        <g transform="matrix(1.04065,0,0,1.04065,-10.406504,-10.406504)">
+            <path d="M502,133L502,379C502,446.886 446.886,502 379,502L133,502C65.114,502 10,446.886 10,379L10,133C10,65.114 65.114,10 133,10L379,10C446.886,10 502,65.114 502,133Z"/>
+        </g>
+        <g transform="matrix(1.271377,0,0,1.015246,-315.091859,-315.100589)">
+            <g transform="matrix(1,0,0,1.252285,0,0)">
+                <path d="M515.663,535.012L450.964,462.027" style="fill:none;stroke:white;stroke-width:9.43px;"/>
+            </g>
+            <g transform="matrix(1,0,0,1.252285,0,0)">
+                <path d="M450.964,462.027L530.961,420.275" style="fill:none;stroke:white;stroke-width:9.43px;"/>
+            </g>
+            <g transform="matrix(1,0,0,1.252285,0,0)">
+                <path d="M450.964,363.385L450.964,462.027" style="fill:none;stroke:white;stroke-width:9.43px;"/>
+            </g>
+            <g transform="matrix(1,0,0,1.252285,0,0)">
+                <path d="M450.964,462.027L398.057,531.347" style="fill:none;stroke:white;stroke-width:9.43px;"/>
+            </g>
+            <g transform="matrix(1,0,0,1.252285,0,0)">
+                <path d="M367.422,420.275C367.422,420.275 423.116,448.109 450.964,462.027" style="fill:none;stroke:white;stroke-width:9.43px;"/>
+            </g>
+        </g>
+    </g>
+</svg>

@@ -64,6 +64,7 @@ const VueProfil = ({ onDeconnexion }) => {
 
 
           <CommunityFooter />
+          
         </>
       )}
     </section>

@@ -80,8 +80,8 @@ const VueClassement = () => {
                   src={joueur.photoProfil || `https://api.dicebear.com/7.x/notionists/svg?seed=${joueur.username}`}
                   alt={joueur.username}
                   className="avatar-petit"
-                  onClick={() => setImageZoomee(joueur.photoProfil || `https://api.dicebear.com/7.x/notionists/svg?seed=${joueur.username}`)}
-                  style={{ cursor: "pointer" }}
+                  onClick={() => joueur.photoProfil ? setImageZoomee(joueur.photoProfil) : null}
+                  style={{ cursor: joueur.photoProfil ? "pointer" : "default" }}
                 />
                 <span className="pseudo">{joueur.username}</span>
                 <span className="points">{joueur.total_score} pts</span>
@@ -91,8 +91,8 @@ const VueClassement = () => {
         )}
       </div>
 
-      {/* Pagination — toujours visible quand il y a des utilisateurs */}
-      {!erreur && classement.length > 0 && (
+      {/* Pagination — visible s'il y a des joueurs ou si on n'est pas sur la première page */}
+      {!erreur && (classement.length > 0 || page > 1) && (
         <div className="pagination-classement">
           <button
             className="btn-pagination"

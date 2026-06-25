@@ -3,10 +3,10 @@ import confetti from "canvas-confetti";
 import { useAppContexte } from "../Contexte/AppContexte";
 import CarteQuestion from "../Components/CarteQuestion";
 import BadgeStreak from "../Components/BadgeStreak";
-import { obtenirQuestionDuJour, soumettreReponse, skiperQuestion, obtenirStatsUtilisateur } from "../services/api";
+import { obtenirQuestionDuJour, obtenirQuestion, soumettreReponse, skiperQuestion, obtenirStatsUtilisateur } from "../services/api";
 
 const VueAccueil = () => {
-  const { t, donneesUtilisateur, setDonneesUtilisateur, afficherNotification } = useAppContexte();
+  const { t, donneesUtilisateur, setDonneesUtilisateur, afficherNotification, setDefiEnCours, defiEnCours } = useAppContexte();
 
   const userId = donneesUtilisateur?.id;
 
@@ -15,6 +15,7 @@ const VueAccueil = () => {
   const [categorie, setCategorie]             = useState("");
   const [reponseCorrecte, setReponseCorrecte] = useState("");
   const [explication, setExplication]         = useState("");
+  const [sourceUrl, setSourceUrl]             = useState("");
   const [chargement, setChargement]           = useState(true);
   const [etat, setEtat]                       = useState("actif");
 
@@ -25,26 +26,140 @@ const VueAccueil = () => {
     chargementFait.current = true;
 
     obtenirQuestionDuJour(userId)
-      .then((data) => {
+      .then(async (data) => {
+        let content   = data.content;
+        let qId       = data.id;
+        let category  = data.category;
+
+        // Si déjà joué mais contenu absent, tenter la "route de récupération"
+        if (data.alreadyPlayed && !content && qId) {
+          try {
+            const questionDetail = await obtenirQuestion(qId);
+            content  = questionDetail.content  || content;
+            category = questionDetail.category || category;
+          } catch (e) {
+            console.warn("Échec de la récupération du détail de la question:", e);
+          }
+        }
+
+        // Sauvegarde et mise à jour de l'état
+        if (content) {
+          setQuestion(content);
+          localStorage.setItem("derniere_question_" + userId, content);
+        } else {
+          setQuestion(localStorage.getItem("derniere_question_" + userId) || "");
+        }
+
+        if (qId) {
+          setQuestionId(qId);
+          localStorage.setItem("derniere_question_id_" + userId, qId);
+        } else {
+          setQuestionId(localStorage.getItem("derniere_question_id_" + userId) || "");
+        }
+
+        if (category) {
+          setCategorie(category);
+          localStorage.setItem("derniere_categorie_" + userId, category);
+        } else {
+          setCategorie(localStorage.getItem("derniere_categorie_" + userId) || "");
+        }
+
         if (data.alreadyPlayed) {
           const dernierEtat = localStorage.getItem("etat_" + userId) || "succes";
-          if (dernierEtat === "echec") {
-            setReponseCorrecte(localStorage.getItem("rep_" + userId) || "");
-            setExplication(localStorage.getItem("expl_" + userId) || "");
-          }
+          setReponseCorrecte(localStorage.getItem("rep_" + userId) || "");
+          setExplication(localStorage.getItem("expl_" + userId) || "");
+          setSourceUrl(localStorage.getItem("source_url_" + userId) || "");
           setEtat(dernierEtat);
+          
+          // Afficher le message du serveur au lieu du cache
+          setQuestion(t("err_deja_joue_msg"));
         } else {
-          setQuestion(data.content   || "");
-          setQuestionId(data.id      || "");
-          setCategorie(data.category || "");
-          setEtat("actif");
+          // Vérification anti-rejeu local : si le défi a été commencé pour cette question
+          const commenceId = localStorage.getItem("commence_" + userId);
+          if (commenceId && commenceId === qId) {
+            // Le défi a été commencé mais pas terminé (ex: refresh ou triche)
+            // On force l'état échec
+            setEtat("echec");
+          } else {
+            setEtat("intro");
+          }
         }
       })
       .catch(() => {})
       .finally(() => setChargement(false));
   }, [userId]);
 
+  // Gestion de l'anti-triche (changement d'onglet / fermeture)
+  useEffect(() => {
+    const handleTriche = async () => {
+      if (defiEnCours && userId && questionId) {
+        // Désactiver immédiatement le défi en cours localement pour éviter les doubles appels
+        setDefiEnCours(false);
+        afficherNotification(t("msg_anti_triche"), "erreur");
+
+        // Marquer l'échec localement immédiatement par sécurité
+        localStorage.setItem("etat_" + userId, "echec");
+
+        try {
+          // Envoyer la réponse vide au backend
+          const data = await soumettreReponse({ userId, questionId, reponse: "" });
+          
+          // Mettre à jour l'état local pour afficher l'échec et la réponse correcte
+          const rep  = data.correctAnswer || "";
+          const expl = data.explanation   || "";
+          const source = data.source_url  || "";
+          
+          localStorage.setItem("rep_"  + userId, rep);
+          localStorage.setItem("expl_" + userId, expl);
+          localStorage.setItem("source_url_" + userId, source);
+          
+          setReponseCorrecte(rep);
+          setExplication(expl);
+          setSourceUrl(source);
+          setEtat("echec");
+        } catch (error) {
+          console.error("Erreur lors de l'envoi anti-triche:", error);
+          // En cas d'erreur, on reste sur l'état échec local
+          setEtat("echec");
+        }
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden" && defiEnCours) {
+        handleTriche();
+      }
+    };
+
+    const handleBeforeUnload = (e) => {
+      if (defiEnCours) {
+        // Marquer l'échec immédiatement en local
+        localStorage.setItem("etat_" + userId, "echec");
+
+        // Version synchrone/fiable pour la fermeture
+        fetch("/api/questions/answer", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId, questionId, userInput: "" }),
+          keepalive: true
+        });
+        // Note: pas de setState ici car la page se ferme
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+
+    window.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, [defiEnCours, userId, questionId, setDefiEnCours, t, afficherNotification]);
+
   const gererSoumission = useCallback(async ({ reponse }) => {
+    setDefiEnCours(false);
     try {
       const data = await soumettreReponse({ userId, questionId, reponse });
 
@@ -56,6 +171,15 @@ const VueAccueil = () => {
 
       const rep  = data.correctAnswer || "";
       const expl = data.explanation   || "";
+      const source = data.source_url  || "";
+
+      localStorage.setItem("rep_"  + userId, rep);
+      localStorage.setItem("expl_" + userId, expl);
+      localStorage.setItem("source_url_" + userId, source);
+
+      setReponseCorrecte(rep);
+      setExplication(expl);
+      setSourceUrl(source);
 
       if (data.isCorrect) {
         localStorage.setItem("etat_" + userId, "succes");
@@ -74,10 +198,6 @@ const VueAccueil = () => {
         }
       } else {
         localStorage.setItem("etat_" + userId, "echec");
-        localStorage.setItem("rep_"  + userId, rep);
-        localStorage.setItem("expl_" + userId, expl);
-        setReponseCorrecte(rep);
-        setExplication(expl);
         afficherNotification("Mauvaise réponse !", "erreur");
         setEtat("echec");
       }
@@ -86,14 +206,20 @@ const VueAccueil = () => {
     } catch {
       afficherNotification("Une erreur est survenue, réessaie.", "erreur");
     }
-  }, [userId, questionId]);
+  }, [userId, questionId, donneesUtilisateur, setDonneesUtilisateur, afficherNotification]);
 
   const gererSkip = useCallback(async () => {
     try {
       const data = await skiperQuestion(userId);
-      setQuestion(data.content   || "");
-      setQuestionId(data.id      || "");
+      setQuestion(data.content || "");
+      if (data.content) localStorage.setItem("derniere_question_" + userId, data.content);
+      
+      setQuestionId(data.id || "");
+      if (data.id) localStorage.setItem("derniere_question_id_" + userId, data.id);
+      
       setCategorie(data.category || "");
+      if (data.category) localStorage.setItem("derniere_categorie_" + userId, data.category);
+
       setEtat("actif");
       afficherNotification("Nouvelle question !", "succes");
     } catch (err) {
@@ -106,8 +232,17 @@ const VueAccueil = () => {
     }
   }, [userId]);
 
+  const gererDecouverte = useCallback(() => {
+    setEtat("actif");
+    setDefiEnCours(true);
+    // Marquer le début du défi pour cette question spécifique (anti-rejeu local)
+    if (userId && questionId) {
+      localStorage.setItem("commence_" + userId, questionId);
+    }
+  }, [setDefiEnCours, userId, questionId]);
+
   const gererPartage = useCallback(() => {
-    const texte = `Le Daily Muse m'a mis en difficulté aujourd'hui\n❓ « ${question} »\nCurieux de voir si tu t'en sors mieux que moi ! On compare nos scores ?\ndaily-hazel.vercel.app`;
+    const texte = `Le Daily Muse m'a mis en difficulté aujourd'hui\n❓ « ${question} »\nCurieux de voir si tu t'en sors mieux que moi ! On compare nos scores ?\nhttps://daily-muse.fun`;
     
     if (navigator.share) {
       navigator.share({ title: "The Daily Muse", text: texte });
@@ -135,9 +270,11 @@ const VueAccueil = () => {
           categorie={categorie}
           reponseCorrecte={reponseCorrecte}
           explication={explication}
+          sourceUrl={sourceUrl}
           onSoumettre={gererSoumission}
           onPartager={gererPartage}
           onSkip={gererSkip}
+          onDecouvrir={gererDecouverte}
         />
       )}
     </section>

@@ -30,6 +30,33 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
   const [code, setCode]                       = useState("");
   const [voirMotDePasse, setVoirMotDePasse]   = useState(false);
   const [sessionId, setSessionId]             = useState(null);
+  const [accepterConditions, setAccepterConditions] = useState(false);
+  
+  // Sécurité: Rate limiting & Verrouillage
+  const [tentatives, setTentatives]           = useState(0);
+  const [verrouilleJusqua, setVerrouilleJusqua] = useState(0);
+  const [tempsRestant, setTempsRestant]       = useState(0);
+
+  // Gestion du décompte de verrouillage
+  useEffect(() => {
+    let interval;
+    if (verrouilleJusqua > Date.now()) {
+      const majReste = () => {
+        const reste = Math.ceil((verrouilleJusqua - Date.now()) / 1000);
+        if (reste <= 0) {
+          setTempsRestant(0);
+          setTentatives(0);
+          if (interval) clearInterval(interval);
+        } else {
+          setTempsRestant(reste);
+        }
+      };
+      
+      majReste();
+      interval = setInterval(majReste, 1000);
+    }
+    return () => { if (interval) clearInterval(interval); };
+  }, [verrouilleJusqua]);
 
   // Auto-focus sur le champ code quand on change d'étape
   useEffect(() => {
@@ -55,6 +82,7 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
       if (!pseudo.trim()) nouveauxErrors.pseudo = true;
       if (!identite.trim() || !identite.includes("@")) nouveauxErrors.identite = true;
       if (!motDePasse || motDePasse.trim().length < 8) nouveauxErrors.motDePasse = true;
+      if (!accepterConditions) nouveauxErrors.accepterConditions = true;
     } else if (mode === "register_verify") {
       if (!code.trim()) nouveauxErrors.code = true;
     } else if (mode === "forgot_init") {
@@ -97,7 +125,11 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
 
   const gererSoumission = async () => {
     if (!validerFormulaire()) {
-      setErreur(t("err_remplir_champs") || "Veuillez remplir tous les champs.");
+      if (mode === "register_init" && !accepterConditions) {
+        setErreur(t("err_accepter_conditions"));
+      } else {
+        setErreur(t("err_remplir_champs") || "Veuillez remplir tous les champs.");
+      }
       // Trigger shake
       const div = document.querySelector(".message-erreur");
       if (div) {
@@ -105,6 +137,11 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
         void div.offsetWidth; // trigger reflow
         div.classList.add("erreur-secousse");
       }
+      return;
+    }
+
+    if (verrouilleJusqua > Date.now()) {
+      setErreur(t("err_trop_de_tentatives").replace("{n}", tempsRestant));
       return;
     }
 
@@ -122,9 +159,15 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
       } else if (mode === "register_verify") {
         await onInscriptionVerify({ sessionId, code });
       } else if (mode === "forgot_init") {
-        const identiteFormatee = identite.trim();
-        const data = await onMotDePasseOublieInitiate(identiteFormatee);
-        setSessionId(data.sessionId);
+        // Sécurité: Reset uniforme pour éviter l'énumération
+        try {
+          const identiteFormatee = identite.trim();
+          const data = await onMotDePasseOublieInitiate(identiteFormatee);
+          setSessionId(data.sessionId);
+        } catch (err) {
+          // On ignore l'erreur (ex: 404) pour rester uniforme
+          console.warn("Audit Sécurité: Reset intercepté pour anonymisation");
+        }
         setMessageSucces(t("msg_reset_envoye"));
         setMode("forgot_verify");
       } else if (mode === "forgot_verify") {
@@ -133,8 +176,16 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
         reinitialiserChamps("login");
       } else {
         await onConnexion({ identite, motDePasse });
+        setTentatives(0); // Succès: on reset le compteur
       }
     } catch (err) {
+      if (mode === "login") {
+        const nouvellesTentatives = tentatives + 1;
+        setTentatives(nouvellesTentatives);
+        if (nouvellesTentatives >= 5) {
+          setVerrouilleJusqua(Date.now() + 30000); // 30 secondes
+        }
+      }
       setErreur(traduireErreur(err));
     } finally {
       setChargement(false);
@@ -180,7 +231,7 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
         </div>
 
         <h1 className="titre-app">{t("nom_app")}</h1>
-        <p className="sous-titre">Viso Studio Community</p>
+        <p className="sous-titre" >Viso Studio Community</p>
 
         <h2 className="titre-formulaire">{titre}</h2>
 
@@ -276,13 +327,41 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
             </p>
           )}
 
+
           <button
             type="button"
-            disabled={chargement}
+            disabled={chargement || tempsRestant > 0}
             onClick={gererSoumission}
           >
-            {chargement ? <i className="ph ph-circle-notch icone-spin-petit" /> : btnTexte}
+            {chargement ? <i className="ph ph-circle-notch icone-spin-petit" /> : (tempsRestant > 0 ? `${tempsRestant}s` : btnTexte)}
           </button>
+
+          {mode === "register_init" && (
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "12px", marginBottom: "5px", width: "100%", justifyContent: "center" }}>
+              <input
+                type="checkbox"
+                id="checkbox-conditions"
+                className="checkbox-conditions"
+                checked={accepterConditions}
+                onChange={(e) => {
+                  setAccepterConditions(e.target.checked);
+                  if (errors.accepterConditions) setErrors(prev => ({ ...prev, accepterConditions: false }));
+                }}
+              />
+              <label htmlFor="checkbox-conditions" style={{ fontSize: "0.85rem", cursor: "pointer", userSelect: "none", opacity: 0.9 }}>
+                {t("accepter_conditions")}{" "}
+                <a 
+                  href="/conditions/condition.html" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  onClick={(e) => e.stopPropagation()}
+                  style={{ color: "#3b82f6", textDecoration: "underline" }}
+                >
+                  {t("conditions_utilisations")}
+                </a>
+              </label>
+            </div>
+          )}
           
           {mode === "login" && (
             <>

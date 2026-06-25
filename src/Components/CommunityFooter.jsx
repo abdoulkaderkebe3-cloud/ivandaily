@@ -12,13 +12,13 @@ const CommunityFooter = () => {
     
     if (navigator.share) {
       try {
-        await navigator.share({ title: "The Daily Muse", text: texte, url: "https://daily-hazel.vercel.app" });
+        await navigator.share({ title: "The Daily Muse", text: texte, url: "https://daily-muse.fun" });
       } catch (err) {
         // L'utilisateur a annulé le partage
         return;
       }
     } else {
-      navigator.clipboard.writeText(texte + "\nhttps://daily-hazel.vercel.app");
+      navigator.clipboard.writeText(texte + "\nhttps://daily-muse.fun");
       afficherNotification("Lien de parrainage copié !", "succes");
     }
   };
@@ -43,6 +43,17 @@ const CommunityFooter = () => {
         <i className="ph ph-share-network" />
         <span>Parrainer un ami</span>
       </button>
+
+      <div style={{ marginTop: "15px", textAlign: "center", fontSize: "0.8rem", opacity: 0.6 }}>
+        <a 
+          href="/conditions/condition.html" 
+          target="_blank" 
+          rel="noopener noreferrer" 
+          style={{ color: "var(--texte)", textDecoration: "underline" }}
+        >
+          Conditions d'utilisation
+        </a>
+      </div>
     </div>
   );
 };

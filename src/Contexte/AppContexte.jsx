@@ -46,16 +46,51 @@ export const AppFournisseur = ({ children }) => {
   const [donneesUtilisateur, setDonneesUtilisateur] = useState(null);
 
   useEffect(() => {
-    const utilisateurSauvegarde = localStorage.getItem("utilisateur");
-    if (utilisateurSauvegarde) {
-      try {
-        setDonneesUtilisateur(JSON.parse(utilisateurSauvegarde));
-      } catch {
+    const verifierExpiration = () => {
+      const utilisateurSauvegarde = localStorage.getItem("utilisateur");
+      const dateConnexion = localStorage.getItem("date_connexion");
+      
+      if (utilisateurSauvegarde) {
+        if (!dateConnexion) {
+          // Pour les utilisateurs déjà connectés avant cette mise à jour,
+          // on commence le décompte de 5 jours à partir de maintenant.
+          localStorage.setItem("date_connexion", Date.now().toString());
+          return false;
+        }
+
+        const sixJoursEnMs = 6 * 24 * 60 * 60 * 1000;
+        const maintenant = Date.now();
+        
+        if (maintenant - parseInt(dateConnexion) > sixJoursEnMs) {
+          console.log("Session expirée (6 jours). Déconnexion automatique...");
+          localStorage.removeItem("utilisateur");
+          localStorage.removeItem("date_connexion");
+          setDonneesUtilisateur(false);
+          return true;
+        }
+      }
+      return false;
+    };
+
+    // Vérification initiale
+    const expire = verifierExpiration();
+    
+    if (!expire) {
+      const utilisateurSauvegarde = localStorage.getItem("utilisateur");
+      if (utilisateurSauvegarde) {
+        try {
+          setDonneesUtilisateur(JSON.parse(utilisateurSauvegarde));
+        } catch {
+          setDonneesUtilisateur(false);
+        }
+      } else {
         setDonneesUtilisateur(false);
       }
-    } else {
-      setDonneesUtilisateur(false);
     }
+
+    // Vérification périodique toutes les heures pour déconnecter sans refresh si besoin
+    const intervalle = setInterval(verifierExpiration, 1000 * 60 * 60);
+    return () => clearInterval(intervalle);
   }, []);
 
   const [notification, setNotification] = useState({
@@ -68,11 +103,16 @@ export const AppFournisseur = ({ children }) => {
   }, []);
 
   const [vueActive, setVueActive] = useState("accueil");
+  const [defiEnCours, setDefiEnCours] = useState(false);
 
   const changerVue = useCallback((vue) => {
+    if (defiEnCours) {
+      afficherNotification(t("msg_defi_en_cours"), "erreur");
+      return;
+    }
     if (navigator.vibrate) navigator.vibrate(10);
     setVueActive(vue);
-  }, []);
+  }, [defiEnCours, afficherNotification, t]);
 
   const [imageZoomee, setImageZoomee] = useState(null);
 
@@ -83,6 +123,7 @@ export const AppFournisseur = ({ children }) => {
     notification, afficherNotification,
     vueActive, changerVue,
     imageZoomee, setImageZoomee,
+    defiEnCours, setDefiEnCours,
   };
 
   return (

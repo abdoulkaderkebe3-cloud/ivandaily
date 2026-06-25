@@ -16,6 +16,7 @@ const AppContenu = () => {
     const data = await connexion({ identite, motDePasse });
     const utilisateur = data.user;
     localStorage.setItem("utilisateur", JSON.stringify(utilisateur));
+    localStorage.setItem("date_connexion", Date.now().toString());
     setAfficherBienvenue(true); // ← afficher l'animation
     setTimeout(() => {
       setDonneesUtilisateur(utilisateur);
@@ -30,6 +31,7 @@ const AppContenu = () => {
     const data = await inscriptionVerify({ sessionId, code });
     const utilisateur = data.user;
     localStorage.setItem("utilisateur", JSON.stringify(utilisateur));
+    localStorage.setItem("date_connexion", Date.now().toString());
     setAfficherBienvenue(true);
     setTimeout(() => {
       setDonneesUtilisateur(utilisateur);
@@ -46,6 +48,7 @@ const AppContenu = () => {
 
   const gererDeconnexion = async () => {
     await deconnexion();
+    localStorage.removeItem("date_connexion");
     setDonneesUtilisateur(false);
   };
 

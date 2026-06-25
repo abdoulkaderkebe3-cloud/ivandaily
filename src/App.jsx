@@ -4,7 +4,7 @@ import AppContenu from "./AppContenu";
 function App() {
   return (
     <AppFournisseur>
-      <AppContenu />
+      <AppContenu  />
     </AppFournisseur>
   );
 }

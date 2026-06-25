@@ -104,6 +104,11 @@ export const mettreAJourUtilisateur = async (id, modifications) => {
   return data;
 };
 
+export const obtenirQuestion = async (id) => {
+  const { data } = await api.get(`/questions/${id}`);
+  return data;
+};
+
 export const supprimerUtilisateur = async (id) => {
   const { data } = await api.delete(`/users/${id}`);
   return data;

@@ -34,6 +34,7 @@ const traductions = {
       err_non_trouve: "Utilisateur non trouvé.",
       err_generique: "Une erreur est survenue. Réessaie.",
       err_remplir_champs: "Veuillez remplir correctement tous les champs.",
+      err_trop_de_tentatives: "Trop de tentatives. Réessayez dans {n} secondes.",
   
       // Navigation
       nav_defi: "Défi",
@@ -42,6 +43,9 @@ const traductions = {
   
       // Vue Accueil
       titre_enigme: "L'Énigme du Jour",
+      bulle_intro: "Prêt pour le défi ?",
+      texte_intro: "Le chrono de 30 secondes démarrera dès que vous aurez chargé l'énigme.",
+      btn_decouvrir: "Commencer",
       ph_reponse: "Votre réponse ici...",
       btn_valider: "Valider ma réponse",
       titre_succes: "Défi validé !",
@@ -83,6 +87,16 @@ const traductions = {
       msg_notifs_activees: "Notifications activées !",
       msg_notifs_bloquees: "Notifications bloquées.",
       msg_notifs_non_supportees: "Pas supporté sur cet appareil.",
+      
+      // Nouveau
+      accepter_conditions: "Accepter les",
+      liens_utiles: "Liens utiles",
+      et: "et",
+      conditions_utilisations: "conditions d'utilisations",
+      err_deja_joue_msg: "Vous avez déjà joué aujourd'hui, veuillez repasser demain.",
+      err_accepter_conditions: "Vous devez accepter les conditions pour continuer.",
+      msg_defi_en_cours: "Défi en cours ! Termine-le d'abord.",
+      msg_anti_triche: "Anti-triche : Défi annulé !",
     },
   
     en: {
@@ -120,6 +134,7 @@ const traductions = {
       err_non_trouve: "User not found.",
       err_generique: "An error occurred. Please try again.",
       err_remplir_champs: "Please fill in all fields correctly.",
+      err_trop_de_tentatives: "Too many attempts. Please try again in {n} seconds.",
   
       // Navigation
       nav_defi: "Riddle",
@@ -128,6 +143,9 @@ const traductions = {
   
       // Home View
       titre_enigme: "Daily Riddle",
+      bulle_intro: "Ready for the challenge?",
+      texte_intro: "The 30-second timer will start as soon as you have loaded the riddle.",
+      btn_decouvrir: "Start",
       ph_reponse: "Your answer here...",
       btn_valider: "Submit Answer",
       titre_succes: "Solved!",
@@ -169,6 +187,16 @@ const traductions = {
       msg_notifs_activees: "Notifications enabled!",
       msg_notifs_bloquees: "Notifications blocked.",
       msg_notifs_non_supportees: "Not supported on this device.",
+
+      // New
+      accepter_conditions: "Accept the",
+      liens_utiles: "Useful links",
+      et: "and",
+      conditions_utilisations: "terms of use",
+      err_deja_joue_msg: "You have already played today, please come back tomorrow.",
+      err_accepter_conditions: "You must accept the terms to continue.",
+      msg_defi_en_cours: "Challenge in progress! Finish it first.",
+      msg_anti_triche: "Anti-cheat: Challenge cancelled!",
     },
   };
   

@@ -1,3 +1,4 @@
+import EtatIntro from "./etatsQuestion/EtatIntro";
 import EtatActif from "./etatsQuestion/EtatActif";
 import EtatSucces from "./etatsQuestion/EtatSucces";
 import EtatEchec from "./etatsQuestion/EtatEchec";
@@ -9,34 +10,50 @@ const CarteQuestion = ({
   categorie,
   reponseCorrecte,
   explication,
+  sourceUrl,
   onSoumettre,
   onPartager,
+  onDecouvrir,
 }) => {
   return (
     <div className="carte carte-question">
-      <button
-        className="btn-partage"
-        onClick={onPartager}
-        aria-label="Partager la question"
-      >
-        <i className="ph ph-share-network" />
-      </button>
-
-      {etat === "actif" && (
-        <EtatActif
-          question={question}
-          categorie={categorie}
-          onSoumettre={onSoumettre}
-        />
+      {(etat === "succes" || etat === "echec") && (
+        <button
+          className="btn-partage"
+          onClick={onPartager}
+          aria-label="Partager la question"
+        >
+          <i className="ph ph-share-network" />
+        </button>
       )}
 
-      {etat === "succes" && <EtatSucces />}
+      {etat === "intro" ? (
+        <EtatIntro onDecouvrir={onDecouvrir} />
+      ) : (
+        <>
+          {etat === "actif" && (
+            <EtatActif
+              question={question}
+              categorie={categorie}
+              onSoumettre={onSoumettre}
+            />
+          )}
 
-      {etat === "echec" && (
-        <EtatEchec
-          reponseCorrecte={reponseCorrecte}
-          explication={explication}
-        />
+          {etat === "succes" && (
+            <EtatSucces
+              explication={explication}
+              sourceUrl={sourceUrl}
+            />
+          )}
+
+          {etat === "echec" && (
+            <EtatEchec
+              reponseCorrecte={reponseCorrecte}
+              explication={explication}
+              sourceUrl={sourceUrl}
+            />
+          )}
+        </>
       )}
     </div>
   );
