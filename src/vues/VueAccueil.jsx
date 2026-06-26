@@ -30,13 +30,19 @@ const VueAccueil = () => {
         let content   = data.content;
         let qId       = data.id;
         let category  = data.category;
+        let apiRep    = data.correctAnswer || data.correct_answer || "";
+        let apiExpl   = data.explanation || "";
+        let apiSource = data.source_url || "";
 
-        // Si déjà joué mais contenu absent, tenter la "route de récupération"
-        if (data.alreadyPlayed && !content && qId) {
+        // Si déjà joué mais contenu ou détails absents, tenter la "route de récupération"
+        if (data.alreadyPlayed && qId && (!content || !apiRep || !apiExpl)) {
           try {
             const questionDetail = await obtenirQuestion(qId);
             content  = questionDetail.content  || content;
             category = questionDetail.category || category;
+            apiRep   = apiRep || questionDetail.correct_answer || questionDetail.correctAnswer || "";
+            apiExpl  = apiExpl || questionDetail.explanation || "";
+            apiSource = apiSource || questionDetail.source_url || "";
           } catch (e) {
             console.warn("Échec de la récupération du détail de la question:", e);
           }
@@ -65,14 +71,28 @@ const VueAccueil = () => {
         }
 
         if (data.alreadyPlayed) {
-          const dernierEtat = localStorage.getItem("etat_" + userId) || "succes";
-          setReponseCorrecte(localStorage.getItem("rep_" + userId) || "");
-          setExplication(localStorage.getItem("expl_" + userId) || "");
-          setSourceUrl(localStorage.getItem("source_url_" + userId) || "");
+          let dernierEtat = data.state || (data.isCorrect !== undefined ? (data.isCorrect ? "succes" : "echec") : null);
+          if (!dernierEtat) {
+            dernierEtat = localStorage.getItem("etat_" + userId) || "succes";
+          }
+
+          const rep = apiRep || localStorage.getItem("rep_" + userId) || "";
+          const expl = apiExpl || localStorage.getItem("expl_" + userId) || "";
+          const source = apiSource || localStorage.getItem("source_url_" + userId) || "";
+
+          // Mettre à jour le cache local pour la cohérence
+          if (rep) localStorage.setItem("rep_" + userId, rep);
+          if (expl) localStorage.setItem("expl_" + userId, expl);
+          if (source) localStorage.setItem("source_url_" + userId, source);
+          localStorage.setItem("etat_" + userId, dernierEtat);
+
+          setReponseCorrecte(rep);
+          setExplication(expl);
+          setSourceUrl(source);
           setEtat(dernierEtat);
           
-          // Afficher le message du serveur au lieu du cache
-          setQuestion(t("err_deja_joue_msg"));
+          // IMPORTANT: Ne pas écraser la question avec t("err_deja_joue_msg") !
+          // On garde le "content" de la question du jour pour qu'elle reste affichée et partageable.
         } else {
           // Vérification anti-rejeu local : si le défi a été commencé pour cette question
           const commenceId = localStorage.getItem("commence_" + userId);
