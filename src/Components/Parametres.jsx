@@ -68,9 +68,24 @@ const Parametres = ({ onDeconnexion }) => {
     }
   };
 
+  const labelStyle = {
+    fontSize: '0.75rem',
+    fontWeight: '700',
+    letterSpacing: '1px',
+    textTransform: 'uppercase',
+    opacity: 0.5,
+  };
+
   return (
-    <div className="carte">
-      <h3 className="titre-carte">{t("titre_parametres")}</h3>
+    <div className="carte" style={{ padding: '30px 24px' }}>
+      <h3 style={{ 
+        fontFamily: 'var(--police-serif)', 
+        fontSize: '2.2rem', 
+        fontWeight: '600', 
+        marginBottom: '32px' 
+      }}>
+        {t("titre_parametres")}
+      </h3>
 
       {/* Installation PWA — Android */}
       {promptInstall && (
@@ -92,54 +107,56 @@ const Parametres = ({ onDeconnexion }) => {
       )}
 
       {/* Notifications */}
-      <div className="ligne-parametre">
-        <span style={{ fontSize: '0.9rem', lineHeight: '1.2' }}>Notifications /<br/>Rappels</span>
+      <div className="ligne-parametre" style={{ padding: '16px 0' }}>
+        <span style={labelStyle}>NOTIFICATIONS</span>
         <button
           className="btn-pill btn-neutre"
           onClick={activerNotifications}
           type="button"
         >
-          <i className="ph ph-bell" />
-          <span style={{ fontSize: '0.7rem' }}>ACTIVER</span>
+          <i className="ph ph-bell" style={{ fontSize: '1.1rem' }} />
+          <span style={{ fontSize: '0.75rem', fontWeight: '700', letterSpacing: '1px' }}>ACTIVER</span>
         </button>
       </div>
 
       {/* Thème */}
-      <div className="ligne-parametre">
-        <span>{t("lbl_theme")}</span>
+      <div className="ligne-parametre" style={{ padding: '16px 0' }}>
+        <span style={labelStyle}>MODE SOMBRE/CLAIR</span>
         <button
           className="btn-pill btn-neutre"
           onClick={basculerTheme}
           type="button"
           aria-label="Changer le thème"
         >
-          <i className={`ph ${theme === "dark" ? "ph-moon" : "ph-sun"}`} />
+          <i className={`ph ${theme === "dark" ? "ph-moon" : "ph-sun"}`} style={{ fontSize: '1.1rem' }} />
+          <span style={{ fontSize: '0.75rem', fontWeight: '700', letterSpacing: '1px' }}>{theme === "dark" ? "SOMBRE" : "CLAIR"}</span>
         </button>
       </div>
 
       {/* Langue */}
-      <div className="ligne-parametre">
-        <span>{t("lbl_langue")}</span>
+      <div className="ligne-parametre" style={{ padding: '16px 0' }}>
+        <span style={labelStyle}>LANGUE / LANGUAGE</span>
         <button
           className="btn-pill btn-neutre"
           onClick={basculerLangue}
           type="button"
           aria-label="Changer la langue"
         >
-          <i className="ph ph-translate" />
-          <span style={{ fontSize: '0.75rem', fontWeight: '700' }}>{langue.toUpperCase()}</span>
+          <i className="ph ph-translate" style={{ fontSize: '1.1rem' }} />
+          <span style={{ fontSize: '0.75rem', fontWeight: '700', letterSpacing: '1px' }}>{langue.toUpperCase()}</span>
         </button>
       </div>
 
       {/* Déconnexion */}
-      <div className="ligne-parametre" style={{ marginTop: '10px' }}>
-        <span style={{ color: '#ef4444', fontSize: '0.9rem', lineHeight: '1.2' }}>Zone de<br/>danger</span>
+      <div className="ligne-parametre" style={{ padding: '16px 0', borderBottom: 'none' }}>
+        <span style={{ ...labelStyle, color: '#ef4444', opacity: 1 }}>ZONE DE DANGER</span>
         <button
           className="btn-pill btn-danger-rouge"
           onClick={gererDeconnexion}
           type="button"
         >
-          <span style={{ fontSize: '0.7rem', fontWeight: '800' }}>SE DÉCONNECTER</span>
+          <i className="ph ph-sign-out" style={{ fontSize: '1.1rem' }} />
+          <span style={{ fontSize: '0.75rem', fontWeight: '700', letterSpacing: '1px' }}>DÉCONNEXION</span>
         </button>
       </div>
 
