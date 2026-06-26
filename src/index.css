@@ -817,6 +817,30 @@ body[data-theme="dark"] .barre-nav {
 
 .item-classement--moi .pseudo { color: var(--accent); font-weight: 700; }
 
+/* Carte épinglée "Votre classement" */
+.carte-mon-classement {
+  margin-bottom: 16px;
+  border: 1.5px solid var(--accent);
+  position: relative;
+  overflow: hidden;
+}
+
+.carte-mon-classement .item-classement {
+  border-bottom: none;
+  padding: 14px 20px;
+}
+
+.mon-classement-label {
+  display: block;
+  padding: 10px 20px 0;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  opacity: 0.85;
+}
+
 .rang {
   font-weight: 700;
   width: 40px;

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useAppContexte } from "../Contexte/AppContexte";
-import { obtenirUtilisateurs } from "../services/api";
+import { obtenirUtilisateurs, obtenirStatsUtilisateur } from "../services/api";
 import logo1 from "../../public/svg-1er.svg";
 import logo2 from "../../public/svg-2eme.svg";
 import logo3 from "../../public/svg-3eme.svg";
@@ -8,7 +8,7 @@ import logo3 from "../../public/svg-3eme.svg";
 const LIMITE = 10;
 
 const VueClassement = () => {
-  const { t, donneesUtilisateur, setImageZoomee } = useAppContexte();
+  const { t, donneesUtilisateur, setDonneesUtilisateur, setImageZoomee } = useAppContexte();
 
   const [classement, setClassement] = useState([]);
   const [chargement, setChargement] = useState(true);
@@ -36,10 +36,37 @@ const VueClassement = () => {
     chargerClassement(page);
   }, [page, chargerClassement]);
 
+  // Rafraîchir les stats (rang, points) de l'utilisateur connecté
+  useEffect(() => {
+    if (!donneesUtilisateur?.id) return;
+    obtenirStatsUtilisateur(donneesUtilisateur.id)
+      .then((stats) => {
+        setDonneesUtilisateur((prev) => {
+          const misAJour = { ...prev, ...stats };
+          localStorage.setItem("utilisateur", JSON.stringify(misAJour));
+          return misAJour;
+        });
+      })
+      .catch((err) => console.warn("Erreur refresh stats classement:", err));
+  }, [donneesUtilisateur?.id, setDonneesUtilisateur]);
+
+  const medaillesSmall = {
+    1: <img src={logo1} alt="1er"  style={{ width: "24px", height: "24px" }} />,
+    2: <img src={logo2} alt="2ème" style={{ width: "24px", height: "24px" }} />,
+    3: <img src={logo3} alt="3ème" style={{ width: "24px", height: "24px" }} />,
+  };
+
   const medailles = {
     1: <img src={logo1} alt="1er"  style={{ width: "32px", height: "32px" }} />,
     2: <img src={logo2} alt="2ème" style={{ width: "32px", height: "32px" }} />,
     3: <img src={logo3} alt="3ème" style={{ width: "32px", height: "32px" }} />,
+  };
+
+  const formaterRang = (r) => {
+    if (r === "N/A" || r === undefined || r === null) return "N/A";
+    const n = Number(r);
+    if (medaillesSmall[n]) return medaillesSmall[n];
+    return n === 1 ? "1er" : `${n}ème`;
   };
 
   const offsetRang      = (page - 1) * LIMITE;
@@ -47,9 +74,35 @@ const VueClassement = () => {
   const aPageSuivante   = classement.length === LIMITE;
   const aPagePrecedente = page > 1;
 
+  const monPseudo  = donneesUtilisateur?.username ?? "Utilisateur";
+  const mesPoints  = donneesUtilisateur?.total_score ?? 0;
+  const monRang    = donneesUtilisateur?.rang;
+  const monAvatar  = donneesUtilisateur?.photoProfil || `https://api.dicebear.com/7.x/notionists/svg?seed=${monPseudo}`;
+
   return (
     <section className="vue vue-classement">
       <h2 className="titre-vue">{t("titre_classement")}</h2>
+
+      {/* Carte épinglée : classement de l'utilisateur connecté */}
+      {donneesUtilisateur && (
+        <div className="carte carte-mon-classement">
+          <span className="mon-classement-label">{t("label_mon_classement") || "Votre classement"}</span>
+          <div className="item-classement item-classement--moi">
+            <span className="rang" style={{ display: "flex", alignItems: "center" }}>
+              {formaterRang(monRang)}
+            </span>
+            <img
+              src={monAvatar}
+              alt={monPseudo}
+              className="avatar-petit"
+              onClick={() => donneesUtilisateur?.photoProfil ? setImageZoomee(donneesUtilisateur.photoProfil) : null}
+              style={{ cursor: donneesUtilisateur?.photoProfil ? "pointer" : "default" }}
+            />
+            <span className="pseudo">{monPseudo}</span>
+            <span className="points">{mesPoints} pts</span>
+          </div>
+        </div>
+      )}
 
       <div className="carte carte-sans-padding">
         {chargement ? (
