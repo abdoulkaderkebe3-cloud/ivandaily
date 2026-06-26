@@ -12,8 +12,8 @@ const VueClassement = () => {
 
   const [classement, setClassement] = useState([]);
   const [chargement, setChargement] = useState(true);
-  const [erreur, setErreur]         = useState(false);
-  const [page, setPage]             = useState(1);
+  const [erreur, setErreur] = useState(false);
+  const [page, setPage] = useState(1);
 
   const chargerClassement = useCallback(async (p) => {
     setChargement(true);
@@ -51,13 +51,13 @@ const VueClassement = () => {
   }, [donneesUtilisateur?.id, setDonneesUtilisateur]);
 
   const medaillesSmall = {
-    1: <img src={logo1} alt="1er"  style={{ width: "24px", height: "24px" }} />,
+    1: <img src={logo1} alt="1er" style={{ width: "24px", height: "24px" }} />,
     2: <img src={logo2} alt="2ème" style={{ width: "24px", height: "24px" }} />,
     3: <img src={logo3} alt="3ème" style={{ width: "24px", height: "24px" }} />,
   };
 
   const medailles = {
-    1: <img src={logo1} alt="1er"  style={{ width: "32px", height: "32px" }} />,
+    1: <img src={logo1} alt="1er" style={{ width: "32px", height: "32px" }} />,
     2: <img src={logo2} alt="2ème" style={{ width: "32px", height: "32px" }} />,
     3: <img src={logo3} alt="3ème" style={{ width: "32px", height: "32px" }} />,
   };
@@ -69,15 +69,15 @@ const VueClassement = () => {
     return n === 1 ? "1er" : `${n}ème`;
   };
 
-  const offsetRang      = (page - 1) * LIMITE;
+  const offsetRang = (page - 1) * LIMITE;
   // Page suivante dispo si on a reçu exactement LIMITE items
-  const aPageSuivante   = classement.length === LIMITE;
+  const aPageSuivante = classement.length === LIMITE;
   const aPagePrecedente = page > 1;
 
-  const monPseudo  = donneesUtilisateur?.username ?? "Utilisateur";
-  const mesPoints  = donneesUtilisateur?.total_score ?? 0;
-  const monRang    = donneesUtilisateur?.rang;
-  const monAvatar  = donneesUtilisateur?.photoProfil || `https://api.dicebear.com/7.x/notionists/svg?seed=${monPseudo}`;
+  const monPseudo = donneesUtilisateur?.username ?? "Utilisateur";
+  const mesPoints = donneesUtilisateur?.total_score ?? 0;
+  const monRang = donneesUtilisateur?.rang;
+  const monAvatar = donneesUtilisateur?.photoProfil || `https://api.dicebear.com/7.x/notionists/svg?seed=${monPseudo}`;
 
   return (
     <section className="vue vue-classement">
@@ -86,7 +86,7 @@ const VueClassement = () => {
       {/* Carte épinglée : classement de l'utilisateur connecté */}
       {donneesUtilisateur && (
         <div className="carte carte-mon-classement">
-          <span className="mon-classement-label">{t("label_mon_classement") || "Votre classement"}</span>
+          <span className="mon-classement-label">{t("mon classement") || "Mon classement"}</span>
           <div className="item-classement item-classement--moi">
             <span className="rang" style={{ display: "flex", alignItems: "center" }}>
               {formaterRang(monRang)}
@@ -118,7 +118,7 @@ const VueClassement = () => {
           <p className="texte-vide">Aucun joueur pour l'instant</p>
         ) : (
           classement.map((joueur, index) => {
-            const rang   = offsetRang + index + 1;
+            const rang = offsetRang + index + 1;
             const estMoi = joueur.id === donneesUtilisateur?.id;
 
             return (
