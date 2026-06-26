@@ -817,38 +817,25 @@ body[data-theme="dark"] .barre-nav {
 
 .item-classement--moi .pseudo { color: var(--accent); font-weight: 700; }
 
-/* Carte épinglée "Mon classement" */
-.carte-mon-classement {
-  margin-bottom: 16px;
-  border: 1.5px solid var(--accent);
-  padding: 0;
-  border-radius: var(--rayon-sm);
+/* Zone "Mon classement" épinglée en haut de la liste */
+.zone-mon-classement {
+  background: var(--subtil);
+  border-bottom: 2px solid var(--bordure);
 }
 
-.carte-mon-classement .item-classement {
+.zone-mon-classement .item-classement {
   border-bottom: none;
-  padding: 12px 16px;
-}
-
-.carte-mon-classement .rang {
-  margin-right: 12px; /* Extra space between rank and avatar */
-}
-
-.carte-mon-classement .avatar-petit {
-  width: 36px;
-  height: 36px;
-  margin-right: 12px;
 }
 
 .mon-classement-label {
   display: block;
-  padding: 8px 14px 0;
+  padding: 12px 20px 0;
   font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1.2px;
   color: var(--accent);
-  opacity: 0.8;
+  opacity: 0.7;
 }
 
 .rang {

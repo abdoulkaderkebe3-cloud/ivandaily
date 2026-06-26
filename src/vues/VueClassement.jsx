@@ -83,28 +83,28 @@ const VueClassement = () => {
     <section className="vue vue-classement">
       <h2 className="titre-vue">{t("titre_classement")}</h2>
 
-      {/* Carte épinglée : classement de l'utilisateur connecté */}
-      {donneesUtilisateur && (
-        <div className="carte carte-mon-classement">
-          <span className="mon-classement-label">{t("mon classement") || "Mon classement"}</span>
-          <div className="item-classement item-classement--moi">
-            <span className="rang" style={{ display: "flex", alignItems: "center" }}>
-              {formaterRang(monRang)}
-            </span>
-            <img
-              src={monAvatar}
-              alt={monPseudo}
-              className="avatar-petit"
-              onClick={() => donneesUtilisateur?.photoProfil ? setImageZoomee(donneesUtilisateur.photoProfil) : null}
-              style={{ cursor: donneesUtilisateur?.photoProfil ? "pointer" : "default" }}
-            />
-            <span className="pseudo">{monPseudo}</span>
-            <span className="points">{mesPoints} pts</span>
-          </div>
-        </div>
-      )}
-
       <div className="carte carte-sans-padding">
+        {/* Mon classement épinglé en tête de liste */}
+        {donneesUtilisateur && (
+          <div className="zone-mon-classement">
+            <span className="mon-classement-label">{t("mon classement") || "Mon classement"}</span>
+            <div className="item-classement item-classement--moi">
+              <span className="rang" style={{ display: "flex", alignItems: "center" }}>
+                {formaterRang(monRang)}
+              </span>
+              <img
+                src={monAvatar}
+                alt={monPseudo}
+                className="avatar-petit"
+                onClick={() => donneesUtilisateur?.photoProfil ? setImageZoomee(donneesUtilisateur.photoProfil) : null}
+                style={{ cursor: donneesUtilisateur?.photoProfil ? "pointer" : "default" }}
+              />
+              <span className="pseudo">{monPseudo}</span>
+              <span className="points">{mesPoints} pts</span>
+            </div>
+          </div>
+        )}
+
         {chargement ? (
           <div style={{ textAlign: "center", padding: "40px" }}>
             <i className="ph ph-circle-notch icone-spin" style={{ fontSize: "32px", opacity: 0.5 }} />
