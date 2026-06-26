@@ -815,7 +815,14 @@ body[data-theme="dark"] .barre-nav {
 .item-classement:last-child { border-bottom: none; }
 .item-classement:active     { background: var(--subtil); }
 
-.item-classement--moi .pseudo { color: var(--accent); font-weight: 700; }
+.item-classement--moi {
+  background: var(--subtil);
+}
+
+.item-classement--moi .pseudo { 
+  color: var(--accent); 
+  font-weight: 700; 
+}
 
 .rang {
   font-weight: 700;
