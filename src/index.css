@@ -840,7 +840,8 @@ body[data-theme="dark"] .barre-nav {
 
 .rang {
   font-weight: 700;
-  width: 40px;
+  width: 55px; /* Élargi pour donner de l'espace à la photo */
+  margin-right: 12px; /* Marge supplémentaire garantie */
   font-family: var(--police-serif);
   font-size: 1.1rem;
   flex-shrink: 0;
