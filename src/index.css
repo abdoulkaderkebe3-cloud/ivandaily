@@ -817,31 +817,9 @@ body[data-theme="dark"] .barre-nav {
 
 .item-classement--moi .pseudo { color: var(--accent); font-weight: 700; }
 
-/* Zone "Mon classement" épinglée en haut de la liste */
-.zone-mon-classement {
-  background: var(--subtil);
-  border-bottom: 2px solid var(--bordure);
-}
-
-.zone-mon-classement .item-classement {
-  border-bottom: none;
-}
-
-.mon-classement-label {
-  display: block;
-  padding: 12px 20px 0;
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
-  color: var(--accent);
-  opacity: 0.7;
-}
-
 .rang {
   font-weight: 700;
-  width: 55px; /* Élargi pour donner de l'espace à la photo */
-  margin-right: 12px; /* Marge supplémentaire garantie */
+  width: 40px;
   font-family: var(--police-serif);
   font-size: 1.1rem;
   flex-shrink: 0;

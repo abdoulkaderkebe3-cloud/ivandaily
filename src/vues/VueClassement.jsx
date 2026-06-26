@@ -10,10 +10,20 @@ const LIMITE = 10;
 const VueClassement = () => {
   const { t, donneesUtilisateur, setDonneesUtilisateur, setImageZoomee } = useAppContexte();
 
+  const getPageInitiale = () => {
+    if (donneesUtilisateur?.rang && donneesUtilisateur.rang !== "N/A") {
+      const rangNum = Number(donneesUtilisateur.rang);
+      if (!isNaN(rangNum) && rangNum > 0) {
+        return Math.ceil(rangNum / LIMITE);
+      }
+    }
+    return 1;
+  };
+
   const [classement, setClassement] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState(false);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(getPageInitiale);
 
   const chargerClassement = useCallback(async (p) => {
     setChargement(true);
@@ -62,49 +72,16 @@ const VueClassement = () => {
     3: <img src={logo3} alt="3ème" style={{ width: "32px", height: "32px" }} />,
   };
 
-  const formaterRang = (r) => {
-    if (r === "N/A" || r === undefined || r === null) return "N/A";
-    const n = Number(r);
-    if (medaillesSmall[n]) return medaillesSmall[n];
-    return n === 1 ? "1er" : `${n}ème`;
-  };
-
   const offsetRang = (page - 1) * LIMITE;
   // Page suivante dispo si on a reçu exactement LIMITE items
   const aPageSuivante = classement.length === LIMITE;
   const aPagePrecedente = page > 1;
-
-  const monPseudo = donneesUtilisateur?.username ?? "Utilisateur";
-  const mesPoints = donneesUtilisateur?.total_score ?? 0;
-  const monRang = donneesUtilisateur?.rang;
-  const monAvatar = donneesUtilisateur?.photoProfil || `https://api.dicebear.com/7.x/notionists/svg?seed=${monPseudo}`;
 
   return (
     <section className="vue vue-classement">
       <h2 className="titre-vue">{t("titre_classement")}</h2>
 
       <div className="carte carte-sans-padding">
-        {/* Mon classement épinglé en tête de liste */}
-        {donneesUtilisateur && (
-          <div className="zone-mon-classement">
-            <span className="mon-classement-label">{t("mon classement") || "Mon classement"}</span>
-            <div className="item-classement item-classement--moi">
-              <span className="rang" style={{ display: "flex", alignItems: "center" }}>
-                {formaterRang(monRang)}
-              </span>
-              <img
-                src={monAvatar}
-                alt={monPseudo}
-                className="avatar-petit"
-                onClick={() => donneesUtilisateur?.photoProfil ? setImageZoomee(donneesUtilisateur.photoProfil) : null}
-                style={{ cursor: donneesUtilisateur?.photoProfil ? "pointer" : "default" }}
-              />
-              <span className="pseudo">{monPseudo}</span>
-              <span className="points">{mesPoints} pts</span>
-            </div>
-          </div>
-        )}
-
         {chargement ? (
           <div style={{ textAlign: "center", padding: "40px" }}>
             <i className="ph ph-circle-notch icone-spin" style={{ fontSize: "32px", opacity: 0.5 }} />
