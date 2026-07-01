@@ -113,6 +113,7 @@ const EcranConnexion = ({ onConnexion, onInscriptionInitiate, onInscriptionVerif
     }
     if (status === 409) return t("err_compte_existe") || "Ce compte existe déjà.";
     if (status === 404) return t("err_non_trouve") || "Compte non trouvé.";
+    if (status >= 500) return t("err_serveur") || "Service momentanément indisponible, veuillez réessayer plus tard.";
 
     // Fallback to server message if provided (ensure it's a string)
     if (msg) {

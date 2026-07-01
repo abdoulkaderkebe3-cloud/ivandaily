@@ -35,6 +35,7 @@ const traductions = {
       err_generique: "Une erreur est survenue. Réessaie.",
       err_remplir_champs: "Veuillez remplir correctement tous les champs.",
       err_trop_de_tentatives: "Trop de tentatives. Réessayez dans {n} secondes.",
+      err_serveur: "Service momentanément indisponible, veuillez réessayer plus tard.",
   
       // Navigation
       nav_defi: "Défi",
@@ -135,6 +136,7 @@ const traductions = {
       err_generique: "An error occurred. Please try again.",
       err_remplir_champs: "Please fill in all fields correctly.",
       err_trop_de_tentatives: "Too many attempts. Please try again in {n} seconds.",
+      err_serveur: "Service temporarily unavailable, please try again later.",
   
       // Navigation
       nav_defi: "Riddle",
