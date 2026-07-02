@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Vercel : ne JAMAIS commiter le build prégénéré (.vercel/output),
+# sinon les déploiements git servent un ancien build au lieu de rebuilder.
+.vercel
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
