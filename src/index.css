@@ -1464,3 +1464,47 @@ input[type="email"] {
     transform: translateX(50%);
   }
 }
+
+/* ÉTAT D'ERREUR DE CHARGEMENT (ex: question du jour injoignable) */
+.carte-erreur-chargement {
+  text-align: center;
+  padding: 48px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  animation: fadeIn 0.3s ease;
+}
+
+.carte-erreur-chargement i.ph-cloud-warning {
+  font-size: 44px;
+  color: var(--couleur-erreur);
+  opacity: 0.85;
+}
+
+.carte-erreur-chargement p {
+  font-size: 0.95rem;
+  opacity: 0.7;
+  max-width: 300px;
+  line-height: 1.5;
+}
+
+.btn-reessayer {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: none;
+  border-radius: var(--rayon-rond);
+  background: var(--accent);
+  color: var(--accent-texte);
+  font-family: var(--police-ui);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-reessayer:active {
+  transform: scale(0.97);
+}
+

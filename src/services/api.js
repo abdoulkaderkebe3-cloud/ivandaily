@@ -4,11 +4,14 @@ const api = axios.create({
   baseURL: "/api",
   headers: { "Content-Type": "application/json" },
   withCredentials: true,
+  // Évite qu'une requête reste bloquée indéfiniment (réseau lent / serveur figé).
+  // Au-delà, axios lève ECONNABORTED → géré comme un timeout côté UI.
+  timeout: 15000,
 });
 
 api.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 // AUTH
@@ -44,7 +47,11 @@ export const motDePasseOublieInitiate = async (emailOrUsername) => {
   return data;
 };
 
-export const motDePasseOublieVerify = async ({ sessionId, code, newPassword }) => {
+export const motDePasseOublieVerify = async ({
+  sessionId,
+  code,
+  newPassword,
+}) => {
   const { data } = await api.post("/auth/password/reset", {
     sessionId,
     code,
@@ -54,8 +61,12 @@ export const motDePasseOublieVerify = async ({ sessionId, code, newPassword }) =
 };
 
 export const deconnexion = async () => {
-  try { await api.post("/auth/logout"); } catch {}
-  finally { localStorage.removeItem("utilisateur"); }
+  try {
+    await api.post("/auth/logout");
+  } catch {
+  } finally {
+    localStorage.removeItem("utilisateur");
+  }
 };
 
 export const skiperQuestion = async (userId) => {
@@ -113,7 +124,6 @@ export const supprimerUtilisateur = async (id) => {
   const { data } = await api.delete(`/users/${id}`);
   return data;
 };
-
 
 export const obtenirQuestions = async () => {
   const { data } = await api.get("/questions");

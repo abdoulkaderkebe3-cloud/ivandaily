@@ -5,21 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <link rel="icon" href="/favicon (5).ico" type="image/x-icon">
     <title>The Daily Muse</title>
-    <meta name="theme-color" content="#ffffff" />
+
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta name="description" content="L'énigme du jour : un défi quotidien pour tester votre esprit et grimper dans le classement." />
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Daily Muse" />
-    <!-- Icônes Phosphor -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    <!-- Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <!-- Icônes Phosphor (version épinglée pour éviter toute dérive du CDN) -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   </head>
-  <body data-theme="dark" oncontextmenu="return false;">
+  <body data-theme="dark">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
-   
-
-    
